@@ -45,7 +45,7 @@ export default class BadoWorldRoom implements Party.Server {
     if (msg.type === 'hello') {
       const peer: PeerState = {
         id: sender.id,
-        name: msg.name.slice(0, 24),
+        name: (msg.name || 'Guest').slice(0, 24),
         x: msg.x,
         y: msg.y,
         facing: msg.facing,

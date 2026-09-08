@@ -9,7 +9,9 @@ async function call(path: string, body?: unknown): Promise<{ user?: Player; erro
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) return { error: data.error ?? `Request failed (${res.status})` }
-  return data as { user: Player }
+  // The API returns { user: { id, displayName } } — normalize to the client's Player shape.
+  if (data.user) return { user: { id: data.user.id, name: data.user.displayName } }
+  return {}
 }
 
 export const fetchSession = () => call('me')
