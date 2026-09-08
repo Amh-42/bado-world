@@ -2,6 +2,15 @@ import Phaser from 'phaser'
 import { TILE, PLAYER_SPEED, Facing } from '../constants'
 import { SCENES, tileToWorld } from '../world'
 import { MAP_W, MAP_H, HotspotDef } from '../maps'
+import { getPlayer, colorForPlayer } from '../session'
+import { RoomConnection, RemotePeer } from '../multiplayer'
+
+interface RemoteEntry {
+  sprite: Phaser.GameObjects.Sprite
+  label: Phaser.GameObjects.Text
+  targetX: number
+  targetY: number
+}
 
 const TEXTURE_FOR: Record<string, string | null> = {
   '#': 'wall',
@@ -36,6 +45,9 @@ export class TileScene extends Phaser.Scene {
   private promptText!: Phaser.GameObjects.Text
   private messageText!: Phaser.GameObjects.Text
   private activeHotspot: HotspotDef | null = null
+  private connection!: RoomConnection
+  private remotePlayers = new Map<string, RemoteEntry>()
+  private localLabel!: Phaser.GameObjects.Text
 
   constructor(sceneKey: string) {
     super(sceneKey)
@@ -130,6 +142,43 @@ export class TileScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(60)
       .setVisible(false)
+
+    const player = getPlayer()
+    this.localLabel = this.add
+      .text(spawn.x, spawn.y - 22, player.name, { fontSize: '9px', color: '#ffffff', fontFamily: 'monospace' })
+      .setOrigin(0.5, 1)
+      .setDepth(40)
+
+    this.remotePlayers = new Map()
+    this.connection = new RoomConnection(this.sceneKey, player, { x: spawn.x, y: spawn.y, facing: this.facing })
+    this.connection.onRoster = (peers) => peers.forEach((p) => this.upsertRemote(p))
+    this.connection.onPeerUpdate = (p) => this.upsertRemote(p)
+    this.connection.onPeerLeave = (id) => this.removeRemote(id)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.connection.close())
+  }
+
+  private upsertRemote(peer: RemotePeer) {
+    let entry = this.remotePlayers.get(peer.id)
+    if (!entry) {
+      const sprite = this.add.sprite(peer.x, peer.y, `player-${peer.facing}`).setTint(colorForPlayer(peer.id)).setDepth(10)
+      const label = this.add
+        .text(peer.x, peer.y - 22, peer.name, { fontSize: '9px', color: '#ffffff', fontFamily: 'monospace' })
+        .setOrigin(0.5, 1)
+        .setDepth(40)
+      entry = { sprite, label, targetX: peer.x, targetY: peer.y }
+      this.remotePlayers.set(peer.id, entry)
+    }
+    entry.targetX = peer.x
+    entry.targetY = peer.y
+    entry.sprite.setTexture(`player-${peer.facing}`)
+  }
+
+  private removeRemote(id: string) {
+    const entry = this.remotePlayers.get(id)
+    if (!entry) return
+    entry.sprite.destroy()
+    entry.label.destroy()
+    this.remotePlayers.delete(id)
   }
 
   update(_time: number, delta: number) {
@@ -162,6 +211,14 @@ export class TileScene extends Phaser.Scene {
     this.checkHotspots()
     this.checkDoors()
     this.checkEdges(delta)
+
+    this.localLabel.setPosition(this.player.x, this.player.y - 22)
+    for (const entry of this.remotePlayers.values()) {
+      entry.sprite.x = Phaser.Math.Linear(entry.sprite.x, entry.targetX, 0.25)
+      entry.sprite.y = Phaser.Math.Linear(entry.sprite.y, entry.targetY, 0.25)
+      entry.label.setPosition(entry.sprite.x, entry.sprite.y - 22)
+    }
+    this.connection.sendPosition(this.player.x, this.player.y, this.facing)
   }
 
   private checkHotspots() {

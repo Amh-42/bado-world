@@ -22,12 +22,114 @@
       }
       canvas {
         image-rendering: pixelated;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      #auth-gate {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0d0f14;
+        z-index: 10;
+      }
+      #auth-gate[hidden] { display: none; }
+      #auth-card {
+        width: 300px;
+        padding: 28px;
+        border-radius: 12px;
+        background: #171a21;
+        border: 1px solid #2a2e38;
+        color: #e8eaf0;
+      }
+      #auth-card h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+        color: #ffe7b3;
+      }
+      #auth-card p.tagline {
+        margin: 0 0 20px;
+        font-size: 12px;
+        color: #9297a3;
+      }
+      #auth-card label {
+        display: block;
+        font-size: 11px;
+        color: #9297a3;
+        margin: 12px 0 4px;
+      }
+      #auth-card input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid #333844;
+        background: #0d0f14;
+        color: #e8eaf0;
+        font-size: 13px;
+      }
+      #auth-card input:focus { outline: 1px solid #e8613c; }
+      #auth-submit {
+        width: 100%;
+        margin-top: 20px;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        background: #e8613c;
+        color: #fff;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #auth-submit:disabled { opacity: 0.6; cursor: default; }
+      #auth-toggle {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #9297a3;
+        text-align: center;
+      }
+      #auth-toggle button {
+        background: none;
+        border: none;
+        color: #ffe7b3;
+        cursor: pointer;
+        font-size: 12px;
+        padding: 0;
+        text-decoration: underline;
+      }
+      #auth-error {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #ff8a80;
+        min-height: 14px;
       }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+
+    <div id="auth-gate">
+      <div id="auth-card">
+        <h1>bado.world</h1>
+        <p class="tagline">Sign in to walk in as yourself — other signed-in visitors will see you.</p>
+        <form id="auth-form">
+          <div id="name-field">
+            <label for="displayName">Display name</label>
+            <input id="displayName" name="displayName" type="text" maxlength="24" autocomplete="nickname" />
+          </div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required />
+          <button id="auth-submit" type="submit">Log in</button>
+          <div id="auth-error"></div>
+        </form>
+        <div id="auth-toggle">
+          No account yet? <button id="auth-toggle-btn" type="button">Sign up</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/app.ts"></script>
   </body>
 </html>
