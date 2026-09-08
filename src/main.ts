@@ -13,6 +13,12 @@ const config: Phaser.Types.Core.GameConfig = {
   height: 320,
   pixelArt: true,
   backgroundColor: '#0d0f14',
+  scale: {
+    mode: Phaser.Scale.RESIZE,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: '100%',
+    height: '100%',
+  },
   physics: {
     default: 'arcade',
     arcade: { gravity: { x: 0, y: 0 }, debug: false },

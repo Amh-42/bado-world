@@ -18,7 +18,7 @@ export class UIScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(100)
 
-    this.add
+    const hint = this.add
       .text(12, this.scale.height - 22, 'WASD / Arrows to move · E to interact · walk off-screen to explore', {
         fontSize: '10px',
         color: '#b7bac2',
@@ -26,6 +26,8 @@ export class UIScene extends Phaser.Scene {
       })
       .setScrollFactor(0)
       .setDepth(100)
+
+    this.scale.on('resize', (gameSize: Phaser.Structs.Size) => hint.setY(gameSize.height - 22))
 
     this.events.on('location', (title: string) => this.label.setText(title))
   }

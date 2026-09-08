@@ -92,7 +92,12 @@ export class TileScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, MAP_W * TILE, MAP_H * TILE)
     this.cameras.main.startFollow(this.player, true, 0.15, 0.15)
     this.cameras.main.setZoom(1.3)
+    this.cameras.main.setSize(this.scale.width, this.scale.height)
     this.cameras.main.fadeIn(280, 13, 15, 20)
+
+    const onResize = (gameSize: Phaser.Structs.Size) => this.cameras.main.setSize(gameSize.width, gameSize.height)
+    this.scale.on('resize', onResize)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off('resize', onResize))
 
     const kb = this.input.keyboard!
     this.cursors = kb.createCursorKeys()
