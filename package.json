@@ -1,0 +1,19 @@
+{
+  "name": "bado-world",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bado.world — 2.5D virtual office demo (Phase 1 proof of concept)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
