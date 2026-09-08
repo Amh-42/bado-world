@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { readSession } from '../_auth'
+import { readSession } from '../_auth.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const session = await readSession(req)
