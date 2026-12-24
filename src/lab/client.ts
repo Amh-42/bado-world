@@ -22,7 +22,11 @@ function connectServer(onMessage: (msg: ServerMessage) => void): (msg: ClientMes
 let snap: Snapshot | null = null
 const send = connectServer((msg) => {
   if (msg.type === 'snapshot') snap = JSON.parse(msg.data)
-  else showStats(msg)
+  else {
+    showStats(msg)
+    // Hidden tabs stop animating, but still receive messages: answer to stay in the world.
+    send({ type: 'alive' })
+  }
 })
 
 function showStats(s: LoadStats) {
@@ -165,4 +169,6 @@ $('cheat').onclick = () => {
 }
 // Buttons must not keep keyboard focus, or movement keys would go to them.
 document.addEventListener('click', () => (document.activeElement as HTMLElement | null)?.blur())
+// Stop walking when the tab is hidden, as no further key events will arrive.
+document.addEventListener('visibilitychange', () => document.hidden && send({ type: 'input', dx: 0, dy: 0 }))
 addEventListener('pagehide', () => send({ type: 'leave' }))
