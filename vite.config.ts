@@ -3,5 +3,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   server: { port: 5173 },
-  build: { outDir: 'dist', target: 'es2020' }
+  build: {
+    outDir: 'dist',
+    target: 'es2020',
+    rollupOptions: { input: ['index.html', 'lab.html'] }
+  }
 })

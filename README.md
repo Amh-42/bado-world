@@ -85,3 +85,24 @@ pulled forward because the domain is already owned.
    a second avatar in the same scene.
 3. Phase 3: LiveKit/Daily.co proximity audio using the same tile-distance
    falloff described in spec §4.2.
+
+## Capacity lab (`/lab`)
+
+A separate, sign-in-free page showing live movement, proximity voice and a bot
+load panel. The demo above is unchanged.
+
+```bash
+npm run dev    # then open http://localhost:5173/lab.html
+npm test       # needs Node 22.18+ (runs the TypeScript tests directly)
+```
+
+- `src/lab/sim.ts`: authoritative world at 15 ticks a second. Clients send a
+  direction only. Each client receives entities within 8 tiles and only the
+  voices it is allowed to hear; a closed door stops voice data at the server.
+- **Simulated:** the server is a `SharedWorker` in your browser (tabs of the same
+  browser share one world), voice is a volume number shown as a bar, and bots are
+  synthetic. No WebRTC, SFU, network server or database.
+
+To record: walk to the meeting room door and watch the bars rise. With nobody
+inside, a scripted host closes and opens the door every 12 seconds. Walk in and
+press E to control it yourself. Then press **Spawn 200**.
