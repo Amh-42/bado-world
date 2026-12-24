@@ -48,6 +48,7 @@ export type ClientMessage =
   | { type: 'door'; closed: boolean }
   | { type: 'bots'; count: number }
   | { type: 'subscribe'; id: number } // no honest client needs this; always refused
+  | { type: 'alive' } // keeps a background tab from being dropped as stale
   | { type: 'leave' }
 
 export function zoneOf(e: { x: number; y: number }): Zone {
@@ -87,19 +88,15 @@ export function createWorld(random: () => number = Math.random) {
   add('meeting', 32.5, 13.5)
 
   const humans = () => [...entities.values()].filter((e) => e.kind === 'human')
-  const inDoorway = () =>
-    [...entities.values()].some(
-      (e) =>
-        e.x + RADIUS >= ROOM.x1 &&
-        e.x - RADIUS < ROOM.x1 + 1 &&
-        e.y + RADIUS >= DOOR_ROWS[0] &&
-        e.y - RADIUS < DOOR_ROWS[DOOR_ROWS.length - 1] + 1
-    )
-
+  /** Closing always works: whoever is in the doorway is moved clear, so nobody can hold the door open. */
   function setDoor(closed: boolean) {
-    if (closed && inDoorway()) return false
     doorClosed = closed
-    return true
+    if (!closed) return
+    for (const e of entities.values()) {
+      const inGap = e.y + RADIUS >= DOOR_ROWS[0] && e.y - RADIUS < DOOR_ROWS[DOOR_ROWS.length - 1] + 1
+      if (!inGap || e.x + RADIUS < ROOM.x1 || e.x - RADIUS >= ROOM.x1 + 1) continue
+      e.x = zoneOf(e) === 'room' ? ROOM.x1 + 1 + RADIUS : ROOM.x1 - RADIUS - 0.01
+    }
   }
 
   function setBots(count: number) {

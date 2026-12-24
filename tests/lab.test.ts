@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createWorld, startLoop, zoneOf, TICK_HZ, VIEW_RADIUS, type Snapshot } from '../src/lab/sim.ts'
+import { createWorld, startLoop, zoneOf, SPEED, TICK_HZ, VIEW_RADIUS, type Snapshot } from '../src/lab/sim.ts'
 
 type World = ReturnType<typeof createWorld>
 
@@ -39,14 +39,31 @@ test('a modified client cannot hear a closed room', () => {
   assert.ok(insiderHeard > 0, 'people inside still hear each other')
 })
 
+test('someone standing in the doorway cannot stop the door closing', () => {
+  const world = createWorld()
+  const insider = world.join()
+  const squatter = world.join()
+  place(world, insider, 32, 11.9)
+  place(world, squatter, 30.5, 11.9)
+
+  world.handle(insider, { type: 'door', closed: true })
+  assert.equal(world.doorClosed, true)
+  run(world, TICK_HZ * 6, (s) => assert.equal(see(s, squatter).audio.filter((a) => a[2] === 'room').length, 0))
+  assert.equal(zoneOf(world.entities.get(squatter)!), 'plaza')
+  world.handle(squatter, { type: 'input', dx: -1, dy: 0 })
+  run(world, TICK_HZ)
+  assert.ok(world.entities.get(squatter)!.x < 29, 'and is not stuck in the wall')
+})
+
 test('the server limits speed, whatever the client sends', () => {
   const world = createWorld()
   const id = world.join()
   place(world, id, 10, 20)
-  world.handle(id, { type: 'input', dx: 500, dy: 500 })
+  // Twice the legal input, small enough that an unclamped server would really move twice as far.
+  world.handle(id, { type: 'input', dx: 2, dy: 0 })
   run(world, TICK_HZ)
   const e = world.entities.get(id)!
-  assert.ok(Math.hypot(e.x - 10, e.y - 20) <= 4.4 + 1e-9)
+  assert.ok(Math.abs(e.x - 10 - SPEED) < 1e-9, `moved ${e.x - 10} tiles in one second`)
   world.handle(id, { type: 'input', dx: NaN, dy: Infinity })
   run(world, 1)
   assert.ok(Number.isFinite(e.x) && Number.isFinite(e.y))
